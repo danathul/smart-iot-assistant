@@ -18,7 +18,7 @@ export const scenarioKeys = Object.keys(scenarios) as Scenario[]
 export type Severity = 'Critical' | 'Warning' | 'Info'
 export type Snapshot = { values: Record<Sensor, number>; timestamp: string; scenario: Scenario }
 export type HistoryPoint = { value: number; timestamp: string }
-export type SensorAlert = { id: string; title: string; reason: string; timestamp: string; severity: Severity; sensor?: Sensor }
+export type SensorAlert = { id: string; title: string; reason: string; timestamp: string; severity: Severity; sensor?: Sensor; roomId?: RoomId; active?: boolean }
 export type Mode = 'ON_DEVICE' | 'IN_CLOUD'
 export type Reply = { answer: string; executionMode: Mode; latencyMs: number; readingTimestamp: string }
 
@@ -45,4 +45,6 @@ export function formatTime(timestamp: string) {
 export function formatDate(timestamp: string) {
   return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(timestamp))
 }
+
+import type { RoomId } from './rooms'
 

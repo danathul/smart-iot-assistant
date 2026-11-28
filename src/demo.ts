@@ -16,13 +16,14 @@ function makeSnapshot(scenario: Scenario, timestamp = new Date().toISOString()):
   return { scenario, timestamp, values }
 }
 
-function makeAlert(scenario: Scenario, timestamp: string): SensorAlert | undefined {
+function makeAlert(scenario: Scenario, timestamp: string, active = false): SensorAlert | undefined {
   const sensor = incident[scenario]
   if (!sensor) return
   const value = makeSnapshot(scenario, timestamp).values[sensor]
   return {
     id: scenario + timestamp, title: titles[sensor], reason: locations[sensor] + ' · ' + value + ' ' + sensors[sensor].unit,
-    timestamp, severity: readingSeverity(sensor, value) ?? 'Info', sensor,
+    timestamp, severity: readingSeverity(sensor, value) ?? 'Info', sensor, active,
+    roomId: sensor === 'gas' ? 'kitchen' : sensor === 'temperature' ? 'living' : undefined,
   }
 }
 
@@ -53,7 +54,8 @@ export function createDemoTelemetry(): TelemetryAdapter {
     async setScenario(scenario) {
       if (snapshot.scenario === scenario) return
       snapshot = makeSnapshot(scenario)
-      const alert = makeAlert(scenario, snapshot.timestamp)
+      alerts = alerts.map(alert => alert.active ? { ...alert, active: false } : alert)
+      const alert = makeAlert(scenario, snapshot.timestamp, true)
       if (alert) alerts = [alert, ...alerts]
       readingListeners.forEach(next => next(snapshot))
       alertListeners.forEach(next => next(alerts))
